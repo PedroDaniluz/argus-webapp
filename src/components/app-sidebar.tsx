@@ -17,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { clearStreamToken } from "@/modules/dashboard/hooks/use-location-stream";
 import { strings } from "@/lib/strings";
 
 interface AppSidebarProps {
@@ -39,6 +40,7 @@ export function AppSidebar({ isAdmin, email }: AppSidebarProps) {
     await fetch("/api/auth/logout", { method: "POST" });
     // Otherwise the next account to sign in on this tab reads the old cache.
     queryClient.clear();
+    clearStreamToken();
     router.replace("/login");
     router.refresh();
   }

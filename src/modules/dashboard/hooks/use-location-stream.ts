@@ -6,16 +6,41 @@ import type { LocationResponse } from "@/lib/api/generated/model";
 
 export type StreamStatus = "connecting" | "live" | "reconnecting" | "offline";
 
+/** Reused across reconnects; the token is good for about fifteen minutes. */
+let cachedToken: { value: string; expiresAt: number } | null = null;
+
+/**
+ * Must be called on sign-out. The cache is module-level so it survives the
+ * client-side navigation to /login, and without this the next account to sign in
+ * on the same tab would open the stream with the previous account's token.
+ */
+export function clearStreamToken() {
+  cachedToken = null;
+}
+
+/**
+ * `/api/auth/stream-token` is a serverless function. Fetching it on every
+ * reconnect turns a retry loop into an invocation bill, so the token is held
+ * until it is nearly expired.
+ */
+async function streamToken(): Promise<string> {
+  if (cachedToken && cachedToken.expiresAt - 60_000 > Date.now()) {
+    return cachedToken.value;
+  }
+  const response = await fetch("/api/auth/stream-token", { cache: "no-store" });
+  if (!response.ok) throw new Error("no token");
+  const { token, expiresAt } = await response.json();
+  cachedToken = { value: token, expiresAt };
+  return token;
+}
+
 /**
  * Opens the position stream straight at the API.
  *
  * Not through a Route Handler: SSE is a long-lived connection and serverless
- * functions bill by duration and die on their timeout. The connection has to
- * bypass Next entirely.
- *
- * The native `EventSource` cannot send an `Authorization` header, so this reads
- * the SSE framing off a `fetch` body instead. The access token is fetched at
- * connect time and held in memory for the life of the connection only.
+ * functions bill by duration and die on their timeout. The native `EventSource`
+ * cannot send an `Authorization` header, so this reads the SSE framing off a
+ * `fetch` body instead.
  */
 export function useLocationStream(initial: LocationResponse[]) {
   const [byDevice, setByDevice] = useState<Map<string, LocationResponse>>(
@@ -28,12 +53,32 @@ export function useLocationStream(initial: LocationResponse[]) {
     const controller = new AbortController();
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
+    let waitingForTab = false;
+
+    function retry() {
+      if (cancelled) return;
+      attempt.current += 1;
+      setStatus(attempt.current > 3 ? "offline" : "reconnecting");
+
+      // A hidden tab retrying all night is how a dashboard left open turns into
+      // thousands of requests. Park it and let `resume` pick it back up.
+      if (document.hidden) {
+        waitingForTab = true;
+        return;
+      }
+      const delay = Math.min(1000 * 2 ** (attempt.current - 1), 60_000);
+      retryTimer = setTimeout(() => void connect(), delay);
+    }
+
+    function resume() {
+      if (cancelled || document.hidden || !waitingForTab) return;
+      waitingForTab = false;
+      void connect();
+    }
 
     async function connect() {
       try {
-        const auth = await fetch("/api/auth/stream-token", { cache: "no-store" });
-        if (!auth.ok) throw new Error("no token");
-        const { token } = await auth.json();
+        const token = await streamToken();
 
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/locations/stream`,
@@ -43,6 +88,10 @@ export function useLocationStream(initial: LocationResponse[]) {
             cache: "no-store",
           },
         );
+        if (response.status === 401) {
+          // Stale token: drop it so the next attempt asks for a fresh one.
+          cachedToken = null;
+        }
         if (!response.ok || !response.body) throw new Error(`stream ${response.status}`);
 
         attempt.current = 0;
@@ -68,11 +117,7 @@ export function useLocationStream(initial: LocationResponse[]) {
         throw new Error("stream closed");
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
-        attempt.current += 1;
-        setStatus(attempt.current > 3 ? "offline" : "reconnecting");
-        // Backoff capped at 15s: a field device coming back should not wait long.
-        const delay = Math.min(1000 * 2 ** (attempt.current - 1), 15_000);
-        retryTimer = setTimeout(connect, delay);
+        retry();
         void error;
       }
     }
@@ -103,12 +148,16 @@ export function useLocationStream(initial: LocationResponse[]) {
       }
     }
 
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
     void connect();
 
     return () => {
       cancelled = true;
       controller.abort();
       if (retryTimer) clearTimeout(retryTimer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
     };
   }, []);
 
