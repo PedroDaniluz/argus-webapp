@@ -1,0 +1,236 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Tokens do Argus Design System.
+ *
+ * A paleta definida no design system e escura: `canvas` e um verde-quase-preto
+ * de campo. Nao existe paleta clara ainda, entao ela vive direto no `:root` e a
+ * variante `dark` fica registrada abaixo, pronta para quando houver a segunda.
+ *
+ * Nenhum componente usa cor literal. Sempre token semantico: `bg-surface`,
+ * `text-muted-fg`, `border-subtle`.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* ---- Superficies ------------------------------------------------ */
+  --color-canvas: oklch(0.19 0.014 156);
+  --color-surface: oklch(0.255 0.016 156);
+  --color-surface-raised: oklch(0.3 0.018 156);
+  --color-surface-sunken: oklch(0.215 0.015 156);
+
+  /* ---- Texto ------------------------------------------------------ */
+  --color-foreground: oklch(0.945 0.006 140);
+  --color-muted-fg: oklch(0.68 0.014 155);
+  --color-faint-fg: oklch(0.52 0.013 155);
+
+  /* ---- Marca ------------------------------------------------------ */
+  --color-primary: oklch(0.55 0.1 156);
+  --color-primary-strong: oklch(0.61 0.108 156);
+  --color-primary-weak: oklch(0.34 0.045 156);
+  --color-primary-fg: oklch(0.965 0.008 150);
+
+  /* Ambar. O design system pede avareza no uso: e o acento unico. */
+  --color-accent: oklch(0.3 0.018 156);
+  --color-amber: oklch(0.79 0.145 78);
+  --color-amber-strong: oklch(0.83 0.15 80);
+  --color-amber-weak: oklch(0.43 0.075 78);
+  --color-amber-fg: oklch(0.19 0.03 80);
+
+  --color-destructive: oklch(0.61 0.16 34);
+  --color-destructive-strong: oklch(0.66 0.168 34);
+  --color-destructive-weak: oklch(0.38 0.07 34);
+  --color-destructive-fg: oklch(0.965 0.008 40);
+
+  /* ---- Contornos -------------------------------------------------- */
+  --color-subtle: oklch(0.33 0.014 156);
+  --color-strong: oklch(0.4 0.016 156);
+  --color-grid-line: oklch(0.42 0.03 156 / 0.22);
+  --color-ring: oklch(0.79 0.145 78 / 0.55);
+
+  /* ---- Status: indicador discreto, nao badge ---------------------- */
+  --color-status-operating: oklch(0.64 0.11 156);
+  --color-status-idle: oklch(0.68 0.014 155);
+  --color-status-alert: oklch(0.64 0.165 34);
+  --color-status-stale: oklch(0.73 0.11 78);
+
+  /* ---- Telemetria ------------------------------------------------- */
+  --color-telemetry-fg: oklch(0.9 0.01 150);
+  --color-telemetry-accent: oklch(0.83 0.15 80);
+
+  /* ----------------------------------------------------------------
+     Mapeamento shadcn/ui. O proprio design system traz este bloco: os
+     componentes gerados falam `bg-background`, `text-muted-foreground`,
+     `border-input`, e aqui esses nomes apontam para os tokens semanticos
+     acima. Assim o shadcn entra sem edicao e sem cor literal.
+     ---------------------------------------------------------------- */
+  --color-background: var(--color-canvas);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-surface-raised);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary-foreground: var(--color-primary-fg);
+  --color-secondary: var(--color-surface-raised);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-muted: var(--color-surface-sunken);
+  --color-muted-foreground: var(--color-muted-fg);
+  /* shadcn uses `accent` as the hover surface. The design system's accent is the
+     amber, and it asks for restraint, so hover points at a raised surface and the
+     amber stays for things that are actually accented. */
+  --color-accent-foreground: var(--color-foreground);
+  --color-destructive-foreground: var(--color-destructive-fg);
+  --color-input: var(--color-surface-sunken);
+
+  /* Sidebar do shadcn, apontada para os mesmos tokens do design system. */
+  --color-sidebar: var(--color-surface);
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary-foreground: var(--color-primary-fg);
+  --color-sidebar-accent: var(--color-surface-raised);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-subtle);
+  --color-sidebar-ring: var(--color-ring);
+  /* Scrim de modal, afinado no canvas em vez de preto puro. */
+  --color-overlay: oklch(0.12 0.01 156 / 0.72);
+  --color-border: var(--color-subtle);
+
+  /* ---- Raio: instrumento, nao bolha ------------------------------- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  /* Clamped to the scale: shadcn reaches for rounded-xl, the design system
+     stops at 8px on purpose ("instrumento, nao bolha"). */
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-full: 999px;
+
+  /* ---- Tipografia ------------------------------------------------- */
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  --text-display: 56px;
+  --text-h1: 34px;
+  --text-h2: 24px;
+  --text-h3: 19px;
+  --text-body: 15px;
+  --text-label: 12px;
+  --text-mono: 14px;
+
+  /* ---- Sombra ----------------------------------------------------- */
+  --shadow-panel:
+    0 1px 0 oklch(0.45 0.02 156 / 0.12) inset, 0 18px 40px -24px oklch(0 0 0 / 0.8);
+  --shadow-pop: 0 24px 60px -28px oklch(0 0 0 / 0.9);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-subtle);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Foco visivel em ambar, como o design system define o `ring`. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Label cartografico: caixa-alta, tracking aberto, calmo. */
+@utility label {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted-fg);
+}
+
+/* Numero de telemetria nao pode dancar quando o valor muda. */
+@utility telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indicador de status vivo. Vem do design system: discreto, nao badge. */
+@utility pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: currentColor;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: currentColor;
+    animation: argus-pulse 2.4s ease-out infinite;
+  }
+}
+
+@keyframes argus-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot::after {
+    animation: none;
+  }
+}
+
+/*
+ * Brandmark. Reproduces the design system rule exactly: the horizontal stroke is
+ * amber and centred, the vertical one is primary and sits slightly left of centre
+ * (right: 50% then pulled back by half its width). It is not a plus sign.
+ */
+@utility brandmark {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+  }
+
+  &::before {
+    inset: 50% 6px auto 6px;
+    height: 1.5px;
+    background: var(--color-amber);
+    transform: translateY(-50%);
+  }
+
+  &::after {
+    inset: 6px 50% 6px auto;
+    width: 1.5px;
+    background: var(--color-primary);
+    transform: translateX(-50%);
+  }
+}
