@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "@/styles/globals.css";
 
 import { Toaster } from "@/components/ui/sonner";

@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# generated from the installed MapLibre version by predev/prebuild
+/public/maplibre/
+
 # production
 /build
 
